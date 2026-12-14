@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐻 词形转换闯关 · 六关挑战</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', cursive, sans-serif;
+        }
+        body {
+            background: #b3e5fc;
+            background-image: radial-gradient(circle at 15% 25%, #b3e5fc 0%, transparent 40%),
+                              radial-gradient(circle at 85% 75%, #b3e5fc 0%, transparent 45%),
+                              radial-gradient(circle at 40% 60%, #d4f0ff 0%, transparent 40%),
+                              radial-gradient(circle at 70% 15%, #b3e5fc 0%, transparent 35%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 10% 20%, #a0d8f0 3px, transparent 3px),
+                radial-gradient(circle at 95% 45%, #b8e2f5 4px, transparent 4px),
+                radial-gradient(circle at 70% 85%, #c2e9ff 5px, transparent 5px),
+                radial-gradient(circle at 30% 70%, #b0dcf0 6px, transparent 6px),
+                radial-gradient(circle at 50% 10%, #cceeff 4px, transparent 4px);
+            background-size: 300px 300px;
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .game-container {
+            max-width: 980px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 70px;
+            border: 6px solid #ffffff;
+            box-shadow: 0 20px 35px rgba(140, 200, 240, 0.4), 0 8px 0 #a0d0f0, 0 12px 30px rgba(160, 200, 240, 0.3);
+            padding: 25px 30px 35px;
+            position: relative;
+            z-index: 2;
+            transition: all 0.2s;
+        }
+        h1 {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #2a5e7a;
+            text-shadow: 4px 4px 0 #d0ecff, 6px 6px 0 rgba(160, 200, 240, 0.5);
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        h1 span {
+            background: #b0dcf0;
+            color: #1e4a62;
+            font-size: 1.1rem;
+            padding: 8px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            box-shadow: 0 5px 0 #80b8d0, 0 6px 12px rgba(140, 200, 240, 0.4);
+            border: 2px solid white;
+            transform: rotate(2deg);
+        }
+        .subhead {
+            text-align: center;
+            color: #3a6a8a;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            font-style: italic;
+            padding-bottom: 10px;
+            border-bottom: 4px dotted #b0dcf0;
+            font-weight: 500;
+        }
+        .login-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            justify-content: center;
+            background: #f0faff;
+            padding: 28px 25px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            border: 4px solid #d0ecff;
+            box-shadow: inset 0 2px 10px rgba(160, 200, 240, 0.3), 0 8px 0 #c0e0f0;
+        }
+        .login-panel .field {
+            display: flex;
+            flex-direction: column;
+            min-width: 140px;
+            flex: 1;
+        }
+        .login-panel label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #4a8aaa;
+            margin-bottom: 8px;
+            font-weight: 600;
+            padding-left: 10px;
+        }
+        .login-panel input {
+            background: #ffffff;
+            border: 3px solid #d0ecff;
+            border-radius: 50px;
+            padding: 14px 22px;
+            font-size: 1rem;
+            color: #2a5e7a;
+            outline: none;
+            transition: 0.2s;
+            font-weight: 500;
+            box-shadow: 0 4px 0 #b8d8e8;
+        }
+        .login-panel input:focus {
+            border-color: #80b8d0;
+            box-shadow: 0 4px 0 #a0c8d8, 0 0 0 5px rgba(160, 200, 240, 0.3);
+            transform: scale(1.01);
+        }
+        .login-panel input::placeholder {
+            color: #a0c0d0;
+            font-style: italic;
+        }
+        .btn {
+            background: #b0dcf0;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 34px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.8px;
+            color: #1e4a62;
+            cursor: pointer;
+            transition: all 0.12s;
+            box-shadow: 0 8px 0 #80b8d0, 0 10px 20px rgba(140, 200, 240, 0.3);
+            text-transform: uppercase;
+            border: 3px solid white;
+            flex-shrink: 0;
+        }
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #80b8d0, 0 10px 20px rgba(140, 200, 240, 0.3);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            transform: translateY(0);
+            box-shadow: 0 8px 0 #a0b8c0, 0 6px 12px rgba(0,0,0,0.1);
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+        .btn-secondary {
+            background: #a0d0f0;
+            box-shadow: 0 8px 0 #70a8c0;
+            color: #1e3a4a;
+            border: 3px solid white;
+            font-size: 1rem;
+            padding: 12px 28px;
+        }
+        .btn-secondary:active {
+            box-shadow: 0 3px 0 #70a8c0;
+            transform: translateY(5px);
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e0f4ff;
+            padding: 12px 24px;
+            border-radius: 80px;
+            margin: 16px 0 22px;
+            border: 4px solid #ffffff;
+            color: #2a5e7a;
+            font-weight: 600;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 5px 0 #b8d8e8;
+        }
+        .level-indicator {
+            display: flex;
+            gap: 12px;
+        }
+        .level-dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e0f0f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #4a8aaa;
+            border: 3px solid #d0ecff;
+            transition: 0.2s;
+            box-shadow: 0 3px 0 #b8d0e0;
+        }
+        .level-dot.active {
+            background: #b0dcf0;
+            color: #1e4a62;
+            border-color: #ffffff;
+            box-shadow: 0 0 0 4px #d0ecff, 0 5px 0 #80b8d0;
+            transform: scale(1.1);
+        }
+        .level-dot.completed {
+            background: #a0e0c0;
+            color: #1a4a3a;
+            border-color: #ffffff;
+            box-shadow: 0 3px 0 #60b090;
+        }
+        .user-badge {
+            font-size: 0.95rem;
+            background: #ffffff;
+            padding: 8px 20px;
+            border-radius: 50px;
+            border: 3px solid #d0ecff;
+            color: #2a5e7a;
+            box-shadow: 0 4px 0 #b8d8e8;
+        }
+        .game-card {
+            background: #ffffff;
+            border-radius: 50px;
+            padding: 30px 30px;
+            border: 5px solid #d0ecff;
+            box-shadow: 0 12px 0 #c0e0f0, 0 15px 30px rgba(140, 200, 240, 0.3);
+            min-height: 420px;
+            display: flex;
+            flex-direction: column;
+            transition: 0.2s;
+            background: linear-gradient(145deg, #ffffff, #f5fcff);
+        }
+        .question-header {
+            font-size: 1.1rem;
+            color: #4a8aaa;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            margin-bottom: 12px;
+            font-weight: 700;
+            background: #d0ecff;
+            display: inline-block;
+            padding: 6px 22px;
+            border-radius: 40px;
+            align-self: flex-start;
+            border: 3px solid white;
+            box-shadow: 0 4px 0 #b8d8e8;
+        }
+        .question-text {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: #1e4a62;
+            margin: 18px 0 10px;
+            line-height: 1.4;
+            word-break: break-word;
+            text-shadow: 3px 3px 0 #d0ecff;
+        }
+        .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 20px 0 10px;
+            background: #f0faff;
+            padding: 25px 20px;
+            border-radius: 40px;
+            border: 3px dashed #b0dcf0;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .form-label {
+            font-weight: 700;
+            color: #2a5e7a;
+            font-size: 1.1rem;
+            min-width: 130px;
+            text-align: right;
+            letter-spacing: 0.5px;
+        }
+        .form-input {
+            flex: 1;
+            background: #ffffff;
+            border: 3px solid #d0ecff;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-size: 1.1rem;
+            color: #1e4a62;
+            outline: none;
+            font-weight: 500;
+            box-shadow: 0 4px 0 #b8d8e8;
+            min-width: 160px;
+        }
+        .form-input:focus {
+            border-color: #80b8d0;
+            box-shadow: 0 4px 0 #a0c8d8;
+        }
+        .base-word {
+            background: #b0dcf0;
+            padding: 6px 18px;
+            border-radius: 40px;
+            display: inline-block;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e4a62;
+            border: 3px solid white;
+            box-shadow: 0 4px 0 #80b8d0;
+            margin-left: 10px;
+        }
+        .feedback {
+            margin-top: 20px;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-align: center;
+            border: 4px solid white;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+        }
+        .feedback.success {
+            background: #a0e0c0;
+            color: #1a4a3a;
+            box-shadow: 0 5px 0 #60b090;
+        }
+        .feedback.error {
+            background: #ffc0c0;
+            color: #5e2a2a;
+            box-shadow: 0 5px 0 #d09090;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .game-footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #4a8aaa;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .firework {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: firework-burst 0.9s ease-out forwards;
+        }
+        @keyframes firework-burst {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(12) translate(var(--x), var(--y)); }
+        }
+        .cute-emoji {
+            font-size: 2rem;
+            margin: 0 8px;
+            filter: drop-shadow(2px 2px 0 #d0ecff);
+        }
+        .summary-panel {
+            text-align: center;
+            padding: 30px 20px;
+            background: #f0faff;
+            border-radius: 60px;
+            border: 4px solid #d0ecff;
+            box-shadow: inset 0 2px 10px rgba(160,200,240,0.3);
+        }
+        .summary-panel h2 {
+            font-size: 2.2rem;
+            color: #2a5e7a;
+            text-shadow: 3px 3px 0 #d0ecff;
+            margin-bottom: 20px;
+        }
+        .summary-panel .stat-item {
+            font-size: 1.3rem;
+            color: #1e4a62;
+            margin: 12px 0;
+            font-weight: 600;
+        }
+        .summary-panel .score-big {
+            font-size: 3rem;
+            color: #1e4a62;
+            font-weight: 800;
+            text-shadow: 4px 4px 0 #b0dcf0;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="fireworks-container" id="fireworksContainer"></div>
+    <div class="game-container" id="gameContainer">
+        <h1><span class="cute-emoji">🐻</span> 词形转换闯关 <span>六关挑战</span> <span class="cute-emoji">🍭</span></h1>
+        <div class="subhead">✨ 每个单词只需一题：根据给出的词性和单词，写出表格中其他词性的形式 ✨</div>
+        <div id="loginPanel" class="login-panel">
+            <div class="field"><label>🎀 Class</label><input type="text" id="classInput" placeholder="e.g. 2609" value="2609"></div>
+            <div class="field"><label>🍬 Number</label><input type="text" id="numberInput" placeholder="e.g. 01" value="01"></div>
+            <div class="field"><label>🌸 Name</label><input type="text" id="nameInput" placeholder="e.g. Sakura" value="Sakura"></div>
+            <div style="display: flex; align-items: flex-end;"><button class="btn" id="startBtn">Start 🚀</button></div>
+        </div>
+        <div id="statusBar" class="status-bar hidden">
+            <div class="level-indicator" id="levelDots">
+                <div class="level-dot" data-level="1">1</div>
+                <div class="level-dot" data-level="2">2</div>
+                <div class="level-dot" data-level="3">3</div>
+                <div class="level-dot" data-level="4">4</div>
+                <div class="level-dot" data-level="5">5</div>
+                <div class="level-dot" data-level="6">6</div>
+            </div>
+            <div class="user-badge" id="userBadge">👤 Class Number Name</div>
+        </div>
+        <div id="gamePanel" class="game-card hidden">
+            <div class="question-header" id="questionHeader">Level 1 · Word Forms</div>
+            <div class="question-text" id="questionText">Loading...</div>
+            <div id="dynamicContent"></div>
+            <div class="feedback hidden" id="feedbackMsg"></div>
+            <div class="nav-buttons" id="navButtons">
+                <button class="btn btn-secondary" id="resetLevelBtn">🔄 Reset Level</button>
+                <button class="btn" id="nextLevelBtn" disabled>Next Level 🌟</button>
+            </div>
+        </div>
+        <div id="summaryPanel" class="summary-panel hidden">
+            <h2>🎉 All Levels Completed 🎉</h2>
+            <div class="stat-item">👤 Name: <span id="finalName">-</span></div>
+            <div class="stat-item">🏫 Class: <span id="finalClass">-</span></div>
+            <div class="stat-item">🔢 Number: <span id="finalNumber">-</span></div>
+            <div class="stat-item">📊 Final Score:</div>
+            <div class="score-big" id="finalScore">100</div>
+            <div style="font-size: 1.1rem; color: #4a8aaa; margin-top: 20px;">You are a Word Form Master! 🏆</div>
+        </div>
+        <div class="game-footer">🐣 2609 Macaron Word Forms · Happy Learning</div>
+    </div>
+    <script>
+        // ==================== 词库 ====================
+        // 数据严格来自 Parts of Speech Table (PDF)。
+        // 每个词条 = 表格中的一行（一个编号）。
+        // 字段说明：
+        //   word: 用于展示的原词
+        //   pos: 原词在表格中给出的词性
+        //   required: 需要填写的词性列表（仅包含表格中该行有实际词形的词性，不含 --）
+        //   answers: 每个需要填写的词性对应的正确答案（多个答案用 / 分隔，提交时任一匹配即可）
+        // 注：对于 effect/force/influence 等一词多性的词，表格中该行在名词列和动词列都写了同一个词。
+        //     题目会根据 pos 告知已知词性，并且只要求填写其他列的形式（例如 effect 已知 n.，要求 adj. 和 adv.）。
+        //     表格中为 -- 的列不出现在 required 中。
+
+        const levelQuestions = {
+            1: [ // Chapter 2 — 17 个词条
+                { word: 'humidity', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'humidify', 'adj.': 'humid', 'adv.': 'humidly' } },
+                { word: 'effect', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'effective', 'adv.': 'effectively' } },
+                { word: 'force', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'forceful', 'adv.': 'forcefully' } },
+                { word: 'suddenness', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'sudden', 'adv.': 'suddenly' } },
+                { word: 'depression', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'depress', 'adj.': 'depressed / depressing', 'adv.': 'depressingly' } },
+                { word: 'influence', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'influential', 'adv.': 'influentially' } },
+                { word: 'disorder', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'disordered / disorderly', 'adv.': 'disorderly' } },
+                { word: 'mood', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'moody', 'adv.': 'moodily' } },
+                { word: 'irritation', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'irritate', 'adj.': 'irritable', 'adv.': 'irritably' } },
+                { word: 'cause', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'causal', 'adv.': 'causally' } },
+                { word: 'expansion', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'expand', 'adj.': 'expansive / expansionary', 'adv.': 'expansively' } },
+                { word: 'prediction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'predict', 'adj.': 'predictive / predictable', 'adv.': 'predictively / predictably' } },
+                { word: 'evacuation', pos: 'n.', required: ['v.'], answers: { 'v.': 'evacuate' } },
+                { word: 'emigration', pos: 'n.', required: ['v.'], answers: { 'v.': 'emigrate' } },
+                { word: 'absorption', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'absorb', 'adj.': 'absorbent' } },
+                { word: 'habitant / inhabitant', pos: 'n.', required: ['v.'], answers: { 'v.': 'inhabit' } },
+                { word: 'threat', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'threaten', 'adj.': 'threatening' } }
+            ],
+            2: [ // Chapter 3 — 12 个词条
+                { word: 'necessity', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'necessitate', 'adj.': 'necessary', 'adv.': 'necessarily' } },
+                { word: 'nutrition', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'nourish', 'adj.': 'nutritious / nourishing', 'adv.': 'nutritiously' } },
+                { word: 'element', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'elemental' } },
+                { word: 'nature', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'natural', 'adv.': 'naturally' } },
+                { word: 'freeze', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'frozen' } },
+                { word: 'package', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'packaged' } },
+                { word: 'awareness', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'aware' } },
+                { word: 'solution', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'solve', 'adj.': 'solvable' } },
+                { word: 'consumption', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'consume', 'adj.': 'consumable / consumed / consuming' } },
+                { word: 'argument', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'argue', 'adj.': 'arguable', 'adv.': 'arguably' } },
+                { word: 'process', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'processable / processed' } },
+                { word: 'obesity', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'obese' } }
+            ],
+            3: [ // Chapter 4 — 15 个词条
+                { word: 'interaction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'interact', 'adj.': 'interactive', 'adv.': 'interactively' } },
+                { word: 'recognition', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'recognize', 'adj.': 'recognizable / recognized', 'adv.': 'recognizably' } },
+                { word: 'augmentation', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'augment', 'adj.': 'augmented' } },
+                { word: 'relation', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'relate', 'adj.': 'relative / related', 'adv.': 'relatively' } },
+                { word: 'intention', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'intend', 'adj.': 'intended / intentional', 'adv.': 'intentionally' } },
+                { word: 'occasion', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'occasional', 'adv.': 'occasionally' } },
+                { word: 'acceptance', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'accept', 'adj.': 'acceptable', 'adv.': 'acceptably' } },
+                { word: 'advance', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'advanced' } },
+                { word: 'resource', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'resourceful', 'adv.': 'resourcefully' } },
+                { word: 'connection', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'connect', 'adj.': 'connected' } },
+                { word: 'structure', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'structured / structural' } },
+                { word: 'organization / organizer', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'organize', 'adj.': 'organized' } },
+                { word: 'attraction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'attract', 'adj.': 'attractive', 'adv.': 'attractively' } },
+                { word: 'dependence', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'depend', 'adj.': 'dependable', 'adv.': 'dependably' } },
+                { word: 'transportation', pos: 'n.', required: ['v.'], answers: { 'v.': 'transport' } }
+            ],
+            4: [ // Chapter 6 — 16 个词条
+                { word: 'architecture', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'architectural' } },
+                { word: 'civilization', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'civilize', 'adj.': 'civil' } },
+                { word: 'contradiction', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'contradict', 'adj.': 'contradictory' } },
+                { word: 'society', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'socialize', 'adj.': 'social', 'adv.': 'socially' } },
+                { word: 'contribution', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'contribute', 'adj.': 'contributive / contributory' } },
+                { word: 'description', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'describe', 'adj.': 'descriptive / describable' } },
+                { word: 'interruption', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'interrupt', 'adj.': 'interruptive / interrupted' } },
+                { word: 'invention', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'invent', 'adj.': 'inventive / invented' } },
+                { word: 'culture', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'cultural', 'adv.': 'culturally' } },
+                { word: 'science / scientist', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'scientific', 'adv.': 'scientifically' } },
+                { word: 'conviction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'convince', 'adj.': 'convincing', 'adv.': 'convincingly' } },
+                { word: 'opposition', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'oppose', 'adj.': 'opposing' } },
+                { word: 'insistence', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'insist', 'adj.': 'insistent', 'adv.': 'insistently' } },
+                { word: 'energy', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'energize', 'adj.': 'energetic', 'adv.': 'energetically' } },
+                { word: 'understanding', pos: 'n.', required: [], answers: {} }, // 表格中 n./v./adj. 同形，无其他形式可填，保留为占位题
+                { word: 'custom', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'customary', 'adv.': 'customarily' } }
+            ],
+            5: [ // Chapter 7 — 12 个词条
+                { word: 'benefit', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'beneficial', 'adv.': 'beneficially' } },
+                { word: 'theory', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'theorize', 'adj.': 'theoretical / theoretic', 'adv.': 'theoretically' } },
+                { word: 'prevention', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'prevent', 'adj.': 'preventable / preventive' } },
+                { word: 'pollution', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'pollute', 'adj.': 'polluted' } },
+                { word: 'validity', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'validate', 'adj.': 'valid', 'adv.': 'validly' } },
+                { word: 'availability', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'available' } },
+                { word: 'moderation', pos: 'n.', required: ['adv.'], answers: { 'adv.': 'moderately' } },
+                { word: 'obviousness', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'obvious', 'adv.': 'obviously' } },
+                { word: 'admiration', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'admire', 'adj.': 'admirable', 'adv.': 'admirably' } },
+                { word: 'specialization', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'specialize', 'adj.': 'specialized' } },
+                { word: 'struggle', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'struggling' } },
+                { word: 'envy', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'envious', 'adv.': 'enviously' } }
+            ],
+            6: [ // Chapter 8 — 15 个词条
+                { word: 'addiction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'addict', 'adj.': 'addictive / addicted', 'adv.': 'addictively' } },
+                { word: 'reality', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'realize', 'adj.': 'real / realistic', 'adv.': 'realistically' } },
+                { word: 'violence', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'violate', 'adj.': 'violent', 'adv.': 'violently' } },
+                { word: 'excitement', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'excite', 'adj.': 'excited / exciting', 'adv.': 'excitedly' } },
+                { word: 'behavior / behaviour', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'behave', 'adj.': 'behavioral / behavioural / well-behaved' } },
+                { word: 'identification', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'identify', 'adj.': 'identifiable' } },
+                { word: 'personality', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'personalize', 'adj.': 'personal', 'adv.': 'personally' } },
+                { word: 'frequency', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'frequent', 'adj.': 'frequent', 'adv.': 'frequently' } },
+                { word: 'reliability / reliance', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'rely', 'adj.': 'reliable', 'adv.': 'reliably' } },
+                { word: 'exposure', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'expose', 'adj.': 'exposed' } },
+                { word: 'interaction', pos: 'n.', required: ['v.', 'adj.', 'adv.'], answers: { 'v.': 'interact', 'adj.': 'interactive', 'adv.': 'interactively' } },
+                { word: 'sense', pos: 'n.', required: ['adj.', 'adv.'], answers: { 'adj.': 'sensible / sensitive', 'adv.': 'sensibly / sensitively' } },
+                { word: 'development', pos: 'n.', required: ['v.', 'adj.'], answers: { 'v.': 'develop', 'adj.': 'developing / developed' } },
+                { word: 'cognition', pos: 'n.', required: ['adj.'], answers: { 'adj.': 'cognitive' } },
+                { word: 'wonder', pos: 'n.', required: [], answers: {} } // 表格中 n./v. 同形，无其他形式可填，保留为占位题
+            ]
+        };
+
+        // ========== 游戏逻辑 ==========
+        let currentLevel = 1;
+        let levelProgress = {};
+        for (let i = 1; i <= 6; i++) {
+            levelProgress[i] = { questionIndex: 0 };
+        }
+        let levelCompleted = { 1: false, 2: false, 3: false, 4: false, 5: false, 6: false };
+        let userInfo = { class: '', number: '', name: '' };
+        let totalScore = 0;
+
+        let audioStarted = false;
+        function ensureAudio() {
+            if (!audioStarted && window.Tone) {
+                Tone.start().then(() => { audioStarted = true; }).catch(() => {});
+            }
+        }
+        function playHooray() {
+            ensureAudio();
+            if (!window.Tone) return;
+            const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            synth.volume.value = -8;
+            const now = Tone.now();
+            synth.triggerAttackRelease('C5', '0.1s', now);
+            synth.triggerAttackRelease('E5', '0.1s', now + 0.1);
+            synth.triggerAttackRelease('G5', '0.1s', now + 0.2);
+            synth.triggerAttackRelease('C6', '0.3s', now + 0.3);
+            synth.triggerAttackRelease('G5', '0.1s', now + 0.6);
+            synth.triggerAttackRelease('C6', '0.2s', now + 0.7);
+        }
+        function playOops() {
+            ensureAudio();
+            if (!window.Tone) return;
+            const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            synth.volume.value = -8;
+            const now = Tone.now();
+            synth.triggerAttackRelease('G4', '0.15s', now);
+            synth.triggerAttackRelease('E4', '0.15s', now + 0.15);
+            synth.triggerAttackRelease('C4', '0.3s', now + 0.3);
+        }
+        function launchFireworks() {
+            const container = document.getElementById('fireworksContainer');
+            const colors = ['#a0d8f0', '#b8e2f5', '#c2e9ff', '#b0dcf0', '#cceeff', '#d0ecff', '#b0e0ff'];
+            for (let i = 0; i < 24; i++) {
+                const firework = document.createElement('div');
+                firework.className = 'firework';
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = 6 + Math.random() * 12;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                firework.style.width = size + 'px';
+                firework.style.height = size + 'px';
+                firework.style.backgroundColor = color;
+                firework.style.left = x + '%';
+                firework.style.top = y + '%';
+                firework.style.setProperty('--x', (Math.random() - 0.5) * 200 + 'px');
+                firework.style.setProperty('--y', (Math.random() - 0.5) * 200 + 'px');
+                firework.style.animationDelay = Math.random() * 0.2 + 's';
+                firework.style.boxShadow = `0 0 20px ${color}`;
+                container.appendChild(firework);
+                setTimeout(() => { firework.remove(); }, 1000);
+            }
+        }
+        function showFeedback(message, isSuccess) {
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            feedbackMsg.textContent = message;
+            feedbackMsg.classList.remove('hidden', 'success', 'error');
+            feedbackMsg.classList.add(isSuccess ? 'success' : 'error');
+            if (isSuccess) {
+                playHooray();
+                launchFireworks();
+                setTimeout(() => { feedbackMsg.classList.add('hidden'); }, 1500);
+            } else {
+                playOops();
+                setTimeout(() => { feedbackMsg.classList.add('hidden'); }, 1500);
+            }
+        }
+
+        const loginPanel = document.getElementById('loginPanel');
+        const statusBar = document.getElementById('statusBar');
+        const gamePanel = document.getElementById('gamePanel');
+        const summaryPanel = document.getElementById('summaryPanel');
+        const questionHeader = document.getElementById('questionHeader');
+        const questionText = document.getElementById('questionText');
+        const dynamicContent = document.getElementById('dynamicContent');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const resetLevelBtn = document.getElementById('resetLevelBtn');
+        const levelDots = document.querySelectorAll('.level-dot');
+        const userBadge = document.getElementById('userBadge');
+        const startBtn = document.getElementById('startBtn');
+
+        function updateUserBadge() {
+            userBadge.textContent = `👤 ${userInfo.class} ${userInfo.number} ${userInfo.name}`;
+        }
+        function updateLevelDots() {
+            levelDots.forEach((dot, idx) => {
+                const level = idx + 1;
+                dot.classList.remove('active', 'completed');
+                if (levelCompleted[level]) dot.classList.add('completed');
+                if (level === currentLevel && !levelCompleted[level]) dot.classList.add('active');
+                if (level === currentLevel && levelCompleted[level]) dot.classList.add('completed');
+            });
+        }
+        function resetCurrentLevel() {
+            if (!levelQuestions[currentLevel]) return;
+            levelProgress[currentLevel] = { questionIndex: 0 };
+            levelCompleted[currentLevel] = false;
+            renderLevel(currentLevel);
+            updateLevelDots();
+            feedbackMsg.classList.add('hidden');
+            nextLevelBtn.disabled = true;
+        }
+        function showSummary() {
+            totalScore = 100;
+            document.getElementById('finalName').textContent = userInfo.name;
+            document.getElementById('finalClass').textContent = userInfo.class;
+            document.getElementById('finalNumber').textContent = userInfo.number;
+            document.getElementById('finalScore').textContent = totalScore;
+            gamePanel.classList.add('hidden');
+            summaryPanel.classList.remove('hidden');
+            launchFireworks();
+            playHooray();
+            levelDots.forEach(dot => { dot.classList.remove('active'); dot.classList.add('completed'); });
+        }
+        function goToNextLevel() {
+            if (!levelCompleted[currentLevel]) return;
+            if (currentLevel < 6) {
+                currentLevel++;
+                renderLevel(currentLevel);
+                updateLevelDots();
+                feedbackMsg.classList.add('hidden');
+            } else {
+                if (levelCompleted[6]) showSummary();
+            }
+        }
+        function checkLevelCompletion() {
+            const prog = levelProgress[currentLevel];
+            const questions = levelQuestions[currentLevel];
+            if (prog.questionIndex >= questions.length) {
+                levelCompleted[currentLevel] = true;
+                updateLevelDots();
+                if (currentLevel < 6) {
+                    nextLevelBtn.disabled = false;
+                    showFeedback('🎉 Level completed! Click "Next Level"', true);
+                } else {
+                    nextLevelBtn.disabled = true;
+                    showFeedback('🎉 All levels completed!', true);
+                    setTimeout(() => { showSummary(); }, 1000);
+                }
+                return true;
+            }
+            return false;
+        }
+        function renderLevel(level) {
+            const questions = levelQuestions[level];
+            if (!questions) return;
+            const prog = levelProgress[level];
+            nextLevelBtn.disabled = !levelCompleted[level] || (level === 6 && levelCompleted[6]);
+            if (level === 6 && levelCompleted[6]) {
+                nextLevelBtn.textContent = 'Completed 🏁';
+            } else {
+                nextLevelBtn.textContent = level === 6 ? 'Finish ✨' : 'Next Level 🌟';
+            }
+
+            if (prog.questionIndex < questions.length) {
+                const q = questions[prog.questionIndex];
+                questionHeader.textContent = `Level ${level} · Word Forms (${prog.questionIndex + 1}/${questions.length})`;
+                questionText.innerHTML = `Give the forms for <span class="base-word">${q.word} (${q.pos})</span>`;
+                dynamicContent.innerHTML = '';
+
+                if (q.required.length === 0) {
+                    // 占位题：表格中该词没有其他形式可填，直接显示提示并可跳过
+                    const note = document.createElement('div');
+                    note.style.cssText = 'text-align:center;color:#4a8aaa;padding:20px;font-size:1.2rem;';
+                    note.textContent = 'This word has the same form for the listed parts of speech (no other form to write). Click "Check ✅" to continue.';
+                    const checkBtn = document.createElement('button');
+                    checkBtn.className = 'btn';
+                    checkBtn.textContent = 'Check ✅';
+                    checkBtn.style.marginTop = '15px';
+                    checkBtn.style.alignSelf = 'center';
+                    checkBtn.onclick = () => {
+                        showFeedback('✅ Acknowledged! Hooray!', true);
+                        prog.questionIndex++;
+                        setTimeout(() => {
+                            renderLevel(level);
+                            checkLevelCompletion();
+                        }, 500);
+                    };
+                    dynamicContent.appendChild(note);
+                    dynamicContent.appendChild(checkBtn);
+                } else {
+                    const formGrid = document.createElement('div');
+                    formGrid.className = 'form-grid';
+
+                    q.required.forEach(posLabel => {
+                        const row = document.createElement('div');
+                        row.className = 'form-row';
+
+                        const label = document.createElement('div');
+                        label.className = 'form-label';
+                        label.textContent = posLabel;
+
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.className = 'form-input';
+                        input.placeholder = `Enter ${posLabel} form`;
+                        input.dataset.pos = posLabel;
+
+                        row.appendChild(label);
+                        row.appendChild(input);
+                        formGrid.appendChild(row);
+                    });
+
+                    const checkBtn = document.createElement('button');
+                    checkBtn.className = 'btn';
+                    checkBtn.textContent = 'Check ✅';
+                    checkBtn.style.marginTop = '15px';
+                    checkBtn.style.alignSelf = 'center';
+                    checkBtn.onclick = () => {
+                        const inputs = formGrid.querySelectorAll('.form-input');
+                        let allCorrect = true;
+                        let incorrectPos = [];
+                        inputs.forEach(input => {
+                            const posLabel = input.dataset.pos;
+                            const correctAnswer = q.answers[posLabel];
+                            const userAnswer = input.value.trim().toLowerCase();
+                            // 支持多个正确答案用 / 分隔
+                            const correctList = correctAnswer.split('/').map(s => s.trim().toLowerCase());
+                            if (!correctList.includes(userAnswer)) {
+                                allCorrect = false;
+                                incorrectPos.push(posLabel);
+                                input.style.borderColor = '#ff8080';
+                            } else {
+                                input.style.borderColor = '#a0e0c0';
+                            }
+                        });
+
+                        if (allCorrect) {
+                            showFeedback('✅ All correct! Hooray!', true);
+                            inputs.forEach(input => input.disabled = true);
+                            checkBtn.disabled = true;
+                            prog.questionIndex++;
+                            setTimeout(() => {
+                                renderLevel(level);
+                                checkLevelCompletion();
+                            }, 800);
+                        } else {
+                            showFeedback(`❌ Check the ${incorrectPos.join(', ')} form(s) again (Oops)`, false);
+                        }
+                    };
+
+                    dynamicContent.appendChild(formGrid);
+                    dynamicContent.appendChild(checkBtn);
+                }
+            } else {
+                if (!levelCompleted[level]) checkLevelCompletion();
+                questionHeader.textContent = `Level ${level} · Completed`;
+                questionText.textContent = '🎯 All questions in this level are done!';
+                dynamicContent.innerHTML = '<div style="text-align:center;color:#4a8aaa;padding:20px;font-size:1.3rem;">Click "Next Level" to continue～</div>';
+                nextLevelBtn.disabled = false;
+            }
+            updateLevelDots();
+        }
+
+        startBtn.addEventListener('click', () => {
+            const cls = document.getElementById('classInput').value.trim();
+            const num = document.getElementById('numberInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim();
+            if (!cls || !num || !name) { alert('Please fill in class, number and name～'); return; }
+            userInfo = { class: cls, number: num, name: name };
+            updateUserBadge();
+            ensureAudio();
+            loginPanel.classList.add('hidden');
+            statusBar.classList.remove('hidden');
+            gamePanel.classList.remove('hidden');
+            summaryPanel.classList.add('hidden');
+            currentLevel = 1;
+            totalScore = 0;
+            for (let i = 1; i <= 6; i++) {
+                levelProgress[i] = { questionIndex: 0 };
+                levelCompleted[i] = false;
+            }
+            updateLevelDots();
+            renderLevel(currentLevel);
+            feedbackMsg.classList.add('hidden');
+            nextLevelBtn.disabled = true;
+        });
+
+        resetLevelBtn.addEventListener('click', () => {
+            if (confirm('Reset this level? All progress will be lost.')) resetCurrentLevel();
+        });
+
+        nextLevelBtn.addEventListener('click', () => {
+            if (levelCompleted[currentLevel]) goToNextLevel();
+            else alert('Please finish all questions in this level first!');
+        });
+
+        statusBar.classList.add('hidden');
+        gamePanel.classList.add('hidden');
+        summaryPanel.classList.add('hidden');
+        document.body.addEventListener('click', () => { ensureAudio(); }, { once: true });
+    </script>
+</body>
+</html>
